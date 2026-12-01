@@ -17,7 +17,10 @@ let finished = !intro;
 const state = {
   time: 0,
   greeting: { textContent: 'Hello World', innerHTML: '' },
-  words: ['LEARN', 'CREATE', 'EXPLORE', 'REPEAT'].map(text => ({ textContent: text, innerHTML: '' })),
+  words: ['LEARN', 'CREATE', 'EXPLORE', 'REPEAT'].map((text) => ({
+    textContent: text,
+    innerHTML: '',
+  })),
 };
 
 function setTheme(theme) {
@@ -26,30 +29,48 @@ function setTheme(theme) {
   themeButton.setAttribute('aria-pressed', String(dark));
   themeButton.setAttribute('aria-label', dark ? '切換為淺色模式' : '切換為深色模式');
   themeLabel.textContent = dark ? '淺色模式' : '深色模式';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#161819' : '#F5F1E8';
-  try { localStorage.setItem('raxter-theme', root.dataset.theme); } catch { /* Storage is optional. */ }
+  document.querySelector('meta[name="theme-color"]').content = dark
+    ? '#161819'
+    : '#F5F1E8';
+  try {
+    localStorage.setItem('raxter-theme', root.dataset.theme);
+  } catch {
+    /* Storage is optional. */
+  }
   homeSky?.render();
   openingSky?.refreshPalette();
 }
 let savedTheme = 'light';
-try { savedTheme = localStorage.getItem('raxter-theme') || 'light'; } catch { /* Use light mode. */ }
+try {
+  savedTheme = localStorage.getItem('raxter-theme') || 'light';
+} catch {
+  /* Use light mode. */
+}
 setTheme(savedTheme);
 themeButton.hidden = false;
-themeButton.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+themeButton.addEventListener('click', () => {
+  setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+});
 initProjects();
 initMobileMenu();
 
 const sectionLinks = [...document.querySelectorAll('.navigation a[href^="#"]')];
-const sectionObserver = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    sectionLinks.forEach(link => {
-      if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  }
-}, { rootMargin: '-15% 0px -50% 0px' });
-sectionLinks.forEach(link => sectionObserver.observe(document.querySelector(link.hash)));
+const sectionObserver = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      sectionLinks.forEach((link) => {
+        if (link.hash === `#${entry.target.id}`)
+          link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+  },
+  { rootMargin: '-15% 0px -50% 0px' },
+);
+sectionLinks.forEach((link) =>
+  sectionObserver.observe(document.querySelector(link.hash)),
+);
 
 function finishIntro() {
   if (finished) return;
@@ -69,7 +90,11 @@ skip?.addEventListener('click', finishIntro);
 try {
   homeSky = createHomeSky(document.querySelector('#home-stars'));
   // Direct section links go straight to the requested content.
-  if (!intro || reducedMotion.matches || ['#home', '#about', '#projects'].includes(location.hash)) {
+  if (
+    !intro ||
+    reducedMotion.matches ||
+    ['#home', '#about', '#projects'].includes(location.hash)
+  ) {
     finishIntro();
   } else {
     const { createTimeline, scrambleText } = await import('./vendor/anime.esm.min.js');
@@ -88,13 +113,23 @@ try {
         onUpdate() {
           openingSky.render();
           intro.style.opacity = String(1 - progress(state.time, 10800, DURATION));
-          const phase = state.time < 2600 ? 'hello' : state.time < 4900 ? 'ascent'
-            : state.time < 7900 ? 'words' : state.time < 10800 ? 'clouds' : 'fade';
+          const phase =
+            state.time < 2600
+              ? 'hello'
+              : state.time < 4900
+                ? 'ascent'
+                : state.time < 7900
+                  ? 'words'
+                  : state.time < 10800
+                    ? 'clouds'
+                    : 'fade';
           if (phase !== lastPhase) {
             intro.dataset.phase = phase;
             status.textContent = {
-              hello: 'Hello World。', ascent: '鏡頭向上，經過像素雲。',
-              words: 'Learn. Create. Explore. Repeat.', clouds: '繼續上升，穿過雲層。',
+              hello: 'Hello World。',
+              ascent: '鏡頭向上，經過像素雲。',
+              words: 'Learn. Create. Explore. Repeat.',
+              clouds: '繼續上升，穿過雲層。',
               fade: '進入主頁。',
             }[phase];
             lastPhase = phase;
@@ -103,12 +138,34 @@ try {
         onComplete: finishIntro,
       });
       timeline.add(state, { time: [0, DURATION], duration: DURATION, ease: 'linear' }, 0);
-      timeline.add(state.greeting, {
-        innerHTML: scrambleText({ text: 'Hello World', override: ' ', chars: '01_+░▒▓', from: 'center', duration: 1100 }),
-      }, 250);
-      state.words.forEach((word, index) => timeline.add(word, {
-        innerHTML: scrambleText({ text: word.textContent, override: ' ', chars: '01_+░▒▓', from: 'center', duration: 850 }),
-      }, 4350 + index * 340));
+      timeline.add(
+        state.greeting,
+        {
+          innerHTML: scrambleText({
+            text: 'Hello World',
+            override: ' ',
+            chars: '01_+░▒▓',
+            from: 'center',
+            duration: 1100,
+          }),
+        },
+        250,
+      );
+      state.words.forEach((word, index) =>
+        timeline.add(
+          word,
+          {
+            innerHTML: scrambleText({
+              text: word.textContent,
+              override: ' ',
+              chars: '01_+░▒▓',
+              from: 'center',
+              duration: 850,
+            }),
+          },
+          4350 + index * 340,
+        ),
+      );
       if (!document.hidden) timeline.play();
     }
   }

@@ -21,14 +21,16 @@ const glyphs = {
   ',': '00000/00000/00000/00000/00110/00100/01000',
   '#': '01010/01010/11111/01010/11111/01010/01010',
   '+': '00000/00100/00100/11111/00100/00100/00000',
-  '0': '01110/10011/10101/10101/11001/10001/01110',
-  '1': '00100/01100/00100/00100/00100/00100/01110',
-  '_': '00000/00000/00000/00000/00000/00000/11111',
+  0: '01110/10011/10101/10101/11001/10001/01110',
+  1: '00100/01100/00100/00100/00100/00100/01110',
+  _: '00000/00000/00000/00000/00000/00000/11111',
   '░': '10001/00100/10001/00100/10001/00100/10001',
   '▒': '10101/01010/10101/01010/10101/01010/10101',
   '▓': '11101/10111/11101/10111/11101/10111/11101',
 };
-const bitmaps = Object.fromEntries(Object.entries(glyphs).map(([key, rows]) => [key, rows.split('/')]));
+const bitmaps = Object.fromEntries(
+  Object.entries(glyphs).map(([key, rows]) => [key, rows.split('/')]),
+);
 
 export function paintPixelText(context, value, x, y, unit, color, alpha = 1) {
   const chars = Array.from(value);
@@ -42,7 +44,12 @@ export function paintPixelText(context, value, x, y, unit, color, alpha = 1) {
     bitmaps[char]?.forEach((row, rowIndex) => {
       [...row].forEach((pixel, column) => {
         if (pixel === '1') {
-          context.fillRect(left + (index * 6 + column) * unit, top + rowIndex * unit, unit, unit);
+          context.fillRect(
+            left + (index * 6 + column) * unit,
+            top + rowIndex * unit,
+            unit,
+            unit,
+          );
         }
       });
     });

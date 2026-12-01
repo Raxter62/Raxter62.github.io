@@ -2,6 +2,15 @@
   "name": "raxter-personal-page",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "node scripts/serve.mjs" },
-  "engines": { "node": ">=20" }
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "format": "prettier --write index.html css js scripts package.json .prettierrc.json",
+    "format:check": "prettier --check index.html css js scripts package.json .prettierrc.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
 }

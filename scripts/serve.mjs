@@ -17,29 +17,47 @@ const mime = {
 };
 const server = createServer(async (request, response) => {
   const send = (status, content, type = 'text/plain; charset=utf-8') => {
-    response.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    response.writeHead(status, {
+      'Content-Type': type,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
     response.end(request.method === 'HEAD' ? undefined : content);
   };
   if (!['GET', 'HEAD'].includes(request.method)) return send(405, 'Method not allowed');
   let relative;
   try {
-    relative = decodeURIComponent(new URL(request.url, 'http://localhost').pathname).slice(1) || 'index.html';
-  } catch { return send(400, 'Bad request'); }
+    relative =
+      decodeURIComponent(new URL(request.url, 'http://localhost').pathname).slice(1) ||
+      'index.html';
+  } catch {
+    return send(400, 'Bad request');
+  }
   // Keep old local preview tabs working after merging Projects into the home page.
   if (relative === 'projects.html') {
     response.writeHead(302, { Location: '/#projects', 'Cache-Control': 'no-store' });
     return response.end();
   }
-  if (!/^(index\.html|(?:css|js|assets)\/[^\\]+)$/.test(relative) || relative.split('/').some(part => part.startsWith('.'))) {
+  if (
+    !/^(index\.html|(?:css|js|assets)\/[^\\]+)$/.test(relative) ||
+    relative.split('/').some((part) => part.startsWith('.'))
+  ) {
     return send(404, 'Not found');
   }
   try {
     const filename = await realpath(path.resolve(root, relative));
     if (!filename.startsWith(`${root}${path.sep}`)) return send(403, 'Forbidden');
-    send(200, await readFile(filename), mime[path.extname(filename)] || 'application/octet-stream');
+    send(
+      200,
+      await readFile(filename),
+      mime[path.extname(filename)] || 'application/octet-stream',
+    );
   } catch (error) {
     send(error.code === 'ENOENT' || error.code === 'EISDIR' ? 404 : 500, 'Not found');
   }
 });
 server.listen(port, '127.0.0.1', () => console.log(`Preview: http://127.0.0.1:${port}/`));
-server.on('error', error => { console.error(error.message); process.exitCode = 1; });
+server.on('error', (error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
